@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Content Generator</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f0f1a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      background: #1a1a2e;
+      width: 500px;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 0 40px rgba(0,0,0,0.5);
+    }
+    h1 {
+      color: white;
+      text-align: center;
+      margin-bottom: 25px;
+      font-size: 24px;
+    }
+    h1 span { color: #e94560; }
+    label {
+      color: #aaa;
+      font-size: 13px;
+      margin-bottom: 8px;
+      display: block;
+    }
+    input {
+      width: 100%;
+      padding: 12px 15px;
+      background: #0f0f1a;
+      border: 1px solid #333;
+      border-radius: 10px;
+      color: white;
+      font-size: 14px;
+      margin-bottom: 20px;
+      outline: none;
+    }
+    input:focus { border-color: #e94560; }
+    .options {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .option-btn {
+      padding: 8px 16px;
+      border-radius: 20px;
+      border: 1px solid #333;
+      background: #0f0f1a;
+      color: #aaa;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+    .option-btn.active {
+      background: #e94560;
+      border-color: #e94560;
+      color: white;
+    }
+    .generate-btn {
+      width: 100%;
+      padding: 14px;
+      background: #e94560;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 20px;
+    }
+    .generate-btn:hover { background: #c73652; }
+    .result {
+      background: #0f0f1a;
+      border: 1px solid #333;
+      border-radius: 10px;
+      padding: 15px;
+      color: white;
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 100px;
+      display: none;
+    }
+    .copy-btn {
+      width: 100%;
+      padding: 10px;
+      background: #0f3460;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 10px;
+      display: none;
+    }
+    .copy-btn:hover { background: #1a4a80; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>✨ AI <span>Content</span> Generator</h1>
+
+    <label>What is your topic?</label>
+    <input type="text" id="topic" placeholder="e.g. my coffee shop in Dhaka" />
+
+    <label>Pick a platform:</label>
+    <div class="options" id="platforms">
+      <button class="option-btn active" onclick="select('platform', this)">Instagram</button>
+      <button class="option-btn" onclick="select('platform', this)">LinkedIn</button>
+      <button class="option-btn" onclick="select('platform', this)">Twitter</button>
+      <button class="option-btn" onclick="select('platform', this)">Facebook</button>
+    </div>
+
+    <label>Pick a tone:</label>
+    <div class="options" id="tones">
+      <button class="option-btn active" onclick="select('tone', this)">Casual</button>
+      <button class="option-btn" onclick="select('tone', this)">Professional</button>
+      <button class="option-btn" onclick="select('tone', this)">Funny</button>
+      <button class="option-btn" onclick="select('tone', this)">Inspiring</button>
+    </div>
+
+    <button class="generate-btn" onclick="generate()">✨ Generate Content</button>
+
+    <div class="result" id="result"></div>
+    <button class="copy-btn" id="copyBtn" onclick="copy()">📋 Copy to Clipboard</button>
+  </div>
+
+  <script>
+    let selected = { platform: 'Instagram', tone: 'Casual' }
+
+    function select(type, btn) {
+      const parent = type === 'platform' ? 'platforms' : 'tones'
+      document.querySelectorAll('#' + parent + ' .option-btn').forEach(b => b.classList.remove('active'))
+      btn.classList.add('active')
+      selected[type] = btn.textContent
+    }
+
+    async function generate() {
+      const topic = document.getElementById('topic').value.trim()
+      if (!topic) return alert('Please enter a topic!')
+
+      const result = document.getElementById('result')
+      const copyBtn = document.getElementById('copyBtn')
+
+      result.style.display = 'block'
+      result.textContent = 'Generating your content...'
+      copyBtn.style.display = 'none'
+
+      try {
+        const response = await fetch('/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic, platform: selected.platform, tone: selected.tone })
+        })
+
+        const data = await response.json()
+        result.textContent = data.content
+        copyBtn.style.display = 'block'
+
+      } catch (error) {
+        result.textContent = 'Error: ' + error.message
+      }
+    }
+
+    function copy() {
+      const text = document.getElementById('result').textContent
+      navigator.clipboard.writeText(text)
+      document.getElementById('copyBtn').textContent = '✅ Copied!'
+      setTimeout(() => document.getElementById('copyBtn').textContent = '📋 Copy to Clipboard', 2000)
+    }
+  </script>
+</body>
+</html>
